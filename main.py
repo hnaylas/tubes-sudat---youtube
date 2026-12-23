@@ -29,14 +29,13 @@ def input_angka(pesan):
 
 
 def pilih_video():
-    id = input_angka("ID video: ")
-    if id is None:
-        return None
+    id = input("ID video: ").strip().upper()
     video = find_video(videos, id)
+
     if video is None:
         print("Video tidak ditemukan.")
-    return video
 
+    return video
 
 def putar(video):
     if video is None:
