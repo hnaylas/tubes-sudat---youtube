@@ -127,11 +127,7 @@ def menu_recommendation():
     if not recommendation:
         print("Modul recommendation.py belum tersedia.")
         return
-    video = pilih_video()
-    if video:
-        graph = recommendation.build_graph(videos)
-        for v in recommendation.get_recommendations(graph, video.id):
-            print(v)
+    recommendation.menu(videos, pilih_video)
 
 
 def menu_analytics():
