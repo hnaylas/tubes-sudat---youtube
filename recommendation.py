@@ -157,7 +157,7 @@ def menu(videos, pilih_video):
     while True:
         print("\n--- REKOMENDASI (GRAPH) ---")
         print("1.Rekomendasi  2.Tambah edge  3.Hapus edge")
-        print("4.Tampilan kotak  5.Tampilan simpul  0.Kembali")
+        print("4.Tampilan graf sesuai kategori  5.Tampilan seluruh graf  0.Kembali")
         pilihan = input("Pilih: ")
 
         if pilihan == "1":
@@ -188,16 +188,42 @@ def menu(videos, pilih_video):
                     print("Kedua video tidak terhubung!")
 
         elif pilihan == "4":
-            kategori = input("Kategori: ").strip().lower()
+            # daftar kategori diambil otomatis dari data video
+            daftar_kategori = []
+            for video in videos:
+                if video.category not in daftar_kategori:
+                    daftar_kategori.append(video.category)
+
+            for nomor in range(len(daftar_kategori)):
+                print(nomor + 1, daftar_kategori[nomor])
+
+            angka = input("Nomor kategori (Enter = batal): ").strip()
+            if angka == "":
+                continue
+            if not angka.isdigit() or not 1 <= int(angka) <= len(daftar_kategori):
+                print("Nomor tidak ada!")
+                continue
+
+            kategori = daftar_kategori[int(angka) - 1]
             video_ids = []
             for video in videos:
-                if video.category.lower() == kategori:
+                if video.category == kategori:
                     video_ids.append(video.id)
+            display_boxes(graph_utama, video_ids)
 
-            if len(video_ids) == 0:
-                print("Kategori tidak ditemukan!")
-            else:
-                display_boxes(graph_utama, video_ids)
+            # gambar graf yang ada simpul di kategori ini
+            anggota = []
+            for video in videos:
+                if video.category == kategori:
+                    anggota.append(video)
+
+            graf_kecil = {}
+            for id in video_ids:
+                graf_kecil[id] = []
+                for tetangga in graph_utama[id]:
+                    if tetangga.id in video_ids:
+                        graf_kecil[id].append(tetangga)
+            plot_graph(graf_kecil, anggota)
 
         elif pilihan == "5":
             plot_graph(graph_utama, videos)

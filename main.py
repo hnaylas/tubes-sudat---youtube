@@ -29,13 +29,15 @@ def input_angka(pesan):
 
 
 def pilih_video():
-    id = input("ID video: ").strip().upper()
-    video = find_video(videos, id)
+    id = input("ID video (Enter = batal): ").strip().upper()
+    if id == "":
+        return None
 
+    video = find_video(videos, id)
     if video is None:
         print("Video tidak ditemukan.")
-
     return video
+
 
 def putar(video):
     if video is None:
@@ -49,23 +51,28 @@ def putar(video):
 
 
 def menu_library():
-    print("\n1. Lihat video  2. Tambah video  3. Putar video")
-    p = input("Pilih: ")
-    if p == "1":
-        for v in videos:
-            print(v)
-    elif p == "2":
-        judul = input("Judul: ").strip()
-        kategori = input("Kategori: ").strip()
-        url = input("URL: ").strip()
-        if judul and kategori:
+    while True:
+        print("\n--- VIDEO LIBRARY ---")
+        print("1.Lihat video  2.Tambah video  3.Putar video  0.Kembali")
+        p = input("Pilih: ")
+        if p == "1":
+            for v in videos:
+                print(v)
+        elif p == "2":
+            judul = input("Judul (Enter = batal): ").strip()
+            if judul == "":
+                continue
+            kategori = input("Kategori (Enter = batal): ").strip().title()
+            if kategori == "":
+                continue
+            url = input("URL: ").strip()
             print("Ditambahkan:", add_new_video(videos, judul, kategori, url))
-        else:
-            print("Judul dan kategori wajib diisi.")
-    elif p == "3":
-        video = pilih_video()
-        if video:
-            putar(video)
+        elif p == "3":
+            video = pilih_video()
+            if video:
+                putar(video)
+        elif p == "0":
+            break
 
 
 def menu_playlist():
@@ -78,7 +85,7 @@ def menu_playlist():
             if video:
                 print("Ditambahkan." if playlist.add_video(video) else "Sudah ada di playlist.")
         elif p == "2":
-            id = input_angka("ID video: ")
+            id = input("ID video: ").strip().upper()
             print("Dihapus." if playlist.delete_video(id) else "Tidak ada di playlist.")
         elif p == "3":
             playlist.display_playlist()
@@ -91,7 +98,7 @@ def menu_playlist():
             video = playlist.previous_video()
             putar(video) if video else print("Sudah di awal playlist.")
         elif p == "7":
-            id = input_angka("ID video: ")
+            id = input("ID video: ").strip().upper()
             posisi = input_angka("Posisi baru: ")
             berhasil = posisi is not None and playlist.move_video(id, posisi)
             print("Dipindahkan." if berhasil else "ID atau posisi tidak valid.")
@@ -108,9 +115,8 @@ def menu_history():
     if p == "1":
         history.display_history()
     elif p == "2":
-        id = input_angka("ID video: ")
-        if id is not None:
-            history.delete_history(id)
+        id = input("ID video: ").strip().upper()
+        history.delete_history(id)
     elif p == "3":
         print(history.next_history())
     elif p == "4":
